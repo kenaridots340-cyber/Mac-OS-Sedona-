@@ -1,0 +1,37 @@
+name: Sedona 28.0 - ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  sedona-arm64:
+    name: MacBook Air M1 Port
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download project source
+        uses: actions/checkout@v4
+
+      - name: Initialize Sedona
+        run: |
+          echo "Starting macOS Sedona 28.0"
+          echo "Target: MacBook Air M1 (2020)"
+          echo "Architecture: ARM64"
+          echo "Base system: Debian 11 Bullseye"
+          echo "Desktop: Liquid Glass"
+
+      - name: Check build environment
+        run: |
+          echo "GitHub runner:"
+          uname -a
+          echo "Sedona ARM64 project initialized."
+
+      - name: Report build status
+        run: |
+          echo "Initial CI Succeful
