@@ -1,0 +1,126 @@
+
+name: Sedona ARM64 Root Filesystem
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/arm64-rootfs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout Sedona
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            debootstrap \
+            qemu-user-static \
+            binfmt-support \
+            arch-test
+
+      - name: Prepare ARM64 build environment
+        run: |
+          mkdir -p build/arm64-rootfs
+          echo "Sedona 28.0"
+          echo "Target: Apple M1 MacBook Air"
+          echo "Architecture: ARM64"
+
+      - name: Check ARM64 emulation
+        run: |
+          sudo update-binfmts --enable qemu-aarch64
+          arch-test arm64
+
+      - name: Build Debian 11 ARM64 root filesystem
+        run: |
+          sudo debootstrap \
+            --arch=arm64 \
+            --foreign \
+            --variant=minbase \
+            --no-check-gpg \
+            bullseye \
+            build/arm64-rootfs \
+            http://archive.debian.org/debian
+
+      - name: Save root filesystem
+        run: |
+          sudo tar -C build/arm64-rootfs \
+            -czf sedona-arm64-rootfs-stage1.tar.gz .
+
+      - name: Upload root filesystem
+        uses: actions/upload-artifact@v4
+        with:
+          name: sedona-arm64-rootfs-stage1
+          path: sedona-arm64-rootfs-stage1.tar.gz
+          retention-days: 7
+
+name: Sedona ARM64 Root Filesystem
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/arm64-rootfs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout Sedona
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            debootstrap \
+            qemu-user-static \
+            binfmt-support \
+            arch-test
+
+      - name: Prepare ARM64 build environment
+        run: |
+          mkdir -p build/arm64-rootfs
+          echo "Sedona 28.0"
+          echo "Target: Apple M1 MacBook Air"
+          echo "Architecture: ARM64"
+
+      - name: Check ARM64 emulation
+        run: |
+          sudo update-binfmts --enable qemu-aarch64
+          arch-test arm64
+
+      - name: Build Debian 11 ARM64 root filesystem
+        run: |
+          sudo debootstrap \
+            --arch=arm64 \
+            --foreign \
+            --variant=minbase \
+            --no-check-gpg \
+            bullseye \
+            build/arm64-rootfs \
+            http://archive.debian.org/debian
+
+      - name: Save root filesystem
+        run: |
+          sudo tar -C build/arm64-rootfs \
+            -czf sedona-arm64-rootfs-stage1.tar.gz .
+
+      - name: Upload root filesystem
+        uses: actions/upload-artifact@v4
+        with:
+          name: sedona-arm64-rootfs-stage1
+          path: sedona-arm64-rootfs-stage1.tar.gz
+          retention-days: 7
